@@ -7,61 +7,60 @@ import { initSpecsCanvas } from './webgl/specsCanvas';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type FinishId = 'sage' | 'basalt' | 'glacier';
-type SizeLabel = '750 ml' | '950 ml' | '1.2 L';
+type FrameFinishId = 'sage' | 'basalt' | 'glacier';
+type LensOptionLabel = 'Antirreflejo' | 'Filtro Azul' | 'Fotocromático';
 
 interface BagItem {
-  finish: FinishId;
-  size: SizeLabel;
+  finish: FrameFinishId;
+  lens: LensOptionLabel;
   price: number;
   qty: number;
 }
 
-const FINISH_META: Record<FinishId, { name: string; dot: string }> = {
-  sage: { name: 'Alpine Sage', dot: '#48634B' },
-  basalt: { name: 'Basalt Black', dot: '#222624' },
-  glacier: { name: 'Glacier Silver', dot: '#B4BDB8' },
+const FINISH_META: Record<FrameFinishId, { name: string; dot: string }> = {
+  sage: { name: 'Verde Salvia', dot: '#48634B' },
+  basalt: { name: 'Negro Basalto', dot: '#222624' },
+  glacier: { name: 'Plata Glaciar', dot: '#B4BDB8' },
 };
 
-const SIZE_OPTIONS: { size: SizeLabel; price: number; scale: number }[] = [
-  { size: '750 ml', price: 42, scale: 0.94 },
-  { size: '950 ml', price: 48, scale: 1.0 },
-  { size: '1.2 L', price: 54, scale: 1.06 },
+const LENS_OPTIONS: { lens: LensOptionLabel; price: number; scale: number }[] = [
+  { lens: 'Antirreflejo', price: 85, scale: 0.96 },
+  { lens: 'Filtro Azul', price: 98, scale: 1.0 },
+  { lens: 'Fotocromático', price: 120, scale: 1.04 },
 ];
 
 const SHOWCASE_STAGES = [
   {
-    src: 'https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-showcase-studio.webp',
-    alt: 'Material Flask standing on honed dark basalt slate in an architectural studio',
-    title: 'Alpine Sage Matte',
-    sub: 'Powder-coated 18/8 stainless steel',
+    src: '/images/showcase/stage-studio.webp',
+    alt: 'Montura óptica exhibida sobre superficie oscura en estudio',
+    title: 'Acetato y Acero Ligero',
+    sub: 'Equilibrio ergonómico para uso diario sin presión en el puente',
   },
   {
-    src: 'https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-showcase-river.webp',
-    alt: 'Material Flask on a sunlit cedar picnic table beside a clear mountain river',
-    title: 'Made for the Outside',
-    sub: 'Zero condensation from morning trails to sunny riverbanks',
+    src: '/images/showcase/stage-river.webp',
+    alt: 'Montura óptica en entorno exterior con luz natural',
+    title: 'Claridad al Aire Libre',
+    sub: 'Protección UV400 total y reducción de reflejos bajo luz intensa',
   },
   {
-    src: 'https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-showcase-trail.webp',
-    alt: 'Material Flask resting on a sunlit granite boulder overlooking golden alpine meadows',
-    title: 'Machined Steel Collar',
-    sub: 'Leakproof chug lid built to take a knock',
+    src: '/images/showcase/stage-trail.webp',
+    alt: 'Montura óptica en movimiento sobre terreno iluminado',
+    title: 'Bisagras de Precisión',
+    sub: 'Ajuste firme y estable diseñado para resistir jornadas activas',
   },
   {
-    src: 'https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-showcase-lake.webp',
-    alt: 'Material Flask on a stone lakeside dock at dusk overlooking calm alpine water',
-    title: 'All-Day Carry',
-    sub: 'Built to go from sunny ridge hikes to quiet evening camp',
+    src: '/images/showcase/stage-lake.webp',
+    alt: 'Montura óptica al atardecer en ambiente sereno',
+    title: 'Confort Todo el Día',
+    sub: 'Transición visual suave desde pantallas de oficina hasta el descanso',
   },
 ];
 
 export default function App() {
-  // Always open in light mode regardless of browser dark-mode preference
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
-  const [finish, setFinish] = useState<FinishId>('sage');
-  const [size, setSize] = useState<SizeLabel>('950 ml');
-  const [price, setPrice] = useState<number>(48);
+  const [finish, setFinish] = useState<FrameFinishId>('sage');
+  const [lens, setLens] = useState<LensOptionLabel>('Filtro Azul');
+  const [price, setPrice] = useState<number>(98);
   const [activeStage, setActiveStage] = useState<number>(0);
   const [captionBlur, setCaptionBlur] = useState<boolean>(false);
   const [splitPct, setSplitPct] = useState<number>(50);
@@ -84,10 +83,10 @@ export default function App() {
   const stageTimerRef = useRef<number | null>(null);
   const checkoutTimerRef = useRef<number | null>(null);
   const selectedConfigRef = useRef<{
-    finish: FinishId;
-    size: SizeLabel;
+    finish: FrameFinishId;
+    lens: LensOptionLabel;
     price: number;
-  }>({ finish: 'sage', size: '950 ml', price: 48 });
+  }>({ finish: 'sage', lens: 'Filtro Azul', price: 98 });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -166,7 +165,6 @@ export default function App() {
         (el): el is HTMLElement => el !== null
       );
       if (showcaseRef.current && frames.length === 4) {
-        // Explicit dwell + wipe cadence: caption advances only once incoming image is >= 90% revealed
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: showcaseRef.current,
@@ -306,15 +304,15 @@ export default function App() {
     isDraggingRef.current = false;
   };
 
-  const selectFinish = (nextFinish: FinishId) => {
+  const selectFinish = (nextFinish: FrameFinishId) => {
     selectedConfigRef.current.finish = nextFinish;
     setFinish(nextFinish);
   };
 
-  const selectSize = (nextSize: SizeLabel, nextPrice: number) => {
-    selectedConfigRef.current.size = nextSize;
+  const selectLens = (nextLens: LensOptionLabel, nextPrice: number) => {
+    selectedConfigRef.current.lens = nextLens;
     selectedConfigRef.current.price = nextPrice;
-    setSize(nextSize);
+    setLens(nextLens);
     setPrice(nextPrice);
   };
 
@@ -332,7 +330,7 @@ export default function App() {
     setBag((prev) => {
       const idx = prev.findIndex(
         (item) =>
-          item.finish === activeCfg.finish && item.size === activeCfg.size
+          item.finish === activeCfg.finish && item.lens === activeCfg.lens
       );
       if (idx >= 0) {
         const next = [...prev];
@@ -343,7 +341,7 @@ export default function App() {
         ...prev,
         {
           finish: activeCfg.finish,
-          size: activeCfg.size,
+          lens: activeCfg.lens,
           price: activeCfg.price,
           qty: 1,
         },
@@ -383,7 +381,7 @@ export default function App() {
   const totalQty = bag.reduce((sum, item) => sum + item.qty, 0);
   const totalPrice = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
   const activeScale =
-    SIZE_OPTIONS.find((s) => s.size === size)?.scale ?? 1.0;
+    LENS_OPTIONS.find((s) => s.lens === lens)?.scale ?? 1.0;
 
   return (
     <>
@@ -391,7 +389,7 @@ export default function App() {
 
       <header className="site-header" id="site-header">
         <div className="container header-inner">
-          <a href="#hero" className="brand-lockup" aria-label="Material Flask Home">
+          <a href="#hero" className="brand-lockup" aria-label="Óptica Lumina Inicio">
             <svg
               className="brand-mark"
               width="24"
@@ -407,22 +405,22 @@ export default function App() {
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="brand-wordmark">Material</span>
+            <span className="brand-wordmark">Lumina</span>
           </a>
 
-          <nav className="header-nav" aria-label="Primary">
+          <nav className="header-nav" aria-label="Principal">
             <a href="#showcase" className="nav-link">
-              Showcase
+              Colección
             </a>
             <a href="#craft" className="nav-link">
-              Specs
+              Lentes
             </a>
             <button
               type="button"
               className="icon-btn theme-toggle"
               id="theme-toggle"
-              aria-label="Toggle color theme"
-              title="Switch light or dark theme"
+              aria-label="Cambiar tema de color"
+              title="Cambiar entre tema claro u oscuro"
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
             >
               <svg
@@ -464,7 +462,7 @@ export default function App() {
               type="button"
               className="icon-btn bag-trigger"
               id="bag-trigger"
-              aria-label="Open order bag"
+              aria-label="Abrir bolsa de pedido"
               onClick={() => setDrawerOpen(true)}
             >
               <svg
@@ -499,7 +497,6 @@ export default function App() {
       </header>
 
       <main>
-        {/* SECTION 1: Asymmetric Split Hero */}
         <section id="hero" className="hero">
           <canvas
             ref={heroCanvasRef}
@@ -510,19 +507,19 @@ export default function App() {
 
           <div className="container hero-grid">
             <div className="hero-copy">
-              <h1 className="hero-title">Built for altitude.</h1>
+              <h1 className="hero-title">Precisión visual.</h1>
               <p className="hero-sub">
-                A sturdy stainless steel bottle made for long trail days and
-                everyday commutes, keeping drinks cold or steaming without ever
-                sweating in your bag.
+                Monturas ultraligeras diseñadas para largas jornadas frente a
+                pantallas y luz exterior, con tratamientos ópticos de alta
+                nitidez y cero fatiga visual.
               </p>
 
               <div className="hero-actions">
                 <a href="#order" className="btn btn-primary magnetic-btn">
-                  Shop Flask
+                  Configurar Montura
                 </a>
                 <a href="#showcase" className="btn btn-ghost">
-                  Explore
+                  Explorar
                   <svg
                     width="17"
                     height="17"
@@ -558,8 +555,8 @@ export default function App() {
                 id="flask-tilt-wrap"
               >
                 <img
-                  src="https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-cutout.webp"
-                  alt="Material Flask 950 ml in matte olive-sage green powder coat with black chug lid"
+                  src="/images/products/gafas-ray-ban-oftalmicas-rb5451-2000-negras.webp"
+                  alt="Montura óptica Lumina en acabado verde salvia mate"
                   className="flask-hero-img"
                   id="hero-flask-img"
                   data-finish={finish}
@@ -572,9 +569,9 @@ export default function App() {
               <div
                 className="hero-swatches"
                 role="radiogroup"
-                aria-label="Select flask finish"
+                aria-label="Seleccionar acabado de montura"
               >
-                {(Object.keys(FINISH_META) as FinishId[]).map((key) => {
+                {(Object.keys(FINISH_META) as FrameFinishId[]).map((key) => {
                   const meta = FINISH_META[key];
                   const isActive = finish === key;
                   return (
@@ -585,7 +582,7 @@ export default function App() {
                       className={`swatch-btn${isActive ? ' is-active' : ''}`}
                       data-finish={key}
                       aria-checked={isActive}
-                      aria-label={`${meta.name} finish`}
+                      aria-label={`Acabado ${meta.name}`}
                       onClick={() => selectFinish(key)}
                     >
                       <span
@@ -601,7 +598,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* SECTION 2: Pinned 4-Angle Environmental Showcase */}
         <section id="showcase" ref={showcaseRef} className="showcase-pin">
           <div className="showcase-viewport" id="showcase-viewport">
             <div className="showcase-frames" id="showcase-frames">
@@ -639,7 +635,7 @@ export default function App() {
               <div
                 className="showcase-dots"
                 role="tablist"
-                aria-label="Showcase angles"
+                aria-label="Escenas de uso"
               >
                 {SHOWCASE_STAGES.map((stage, i) => (
                   <button
@@ -648,7 +644,7 @@ export default function App() {
                     role="tab"
                     aria-selected={activeStage === i}
                     className={`stage-dot${activeStage === i ? ' is-active' : ''}`}
-                    aria-label={`Angle ${i + 1}`}
+                    aria-label={`Escena ${i + 1}`}
                     onClick={() => selectStage(i)}
                   />
                 ))}
@@ -657,7 +653,6 @@ export default function App() {
           </div>
         </section>
 
-        {/* SECTION 3: Interactive Thermal Comparison Slider */}
         <section id="thermal" className="thermal-section">
           <div className="container thermal-grid">
             <div
@@ -671,8 +666,8 @@ export default function App() {
             >
               <div className="comparison-layer comparison-hot">
                 <img
-                  src="https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-thermal-hot.webp"
-                  alt="Material Flask in warm alpine sunrise light"
+                  src="/images/products/2.png"
+                  alt="Visión con tinte cálido y protección solar"
                   className="comparison-img"
                 />
               </div>
@@ -688,8 +683,8 @@ export default function App() {
                 }}
               >
                 <img
-                  src="https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-thermal-cold.webp"
-                  alt="Material Flask dry on frost-covered alpine ledge in sub-zero air"
+                  src="/images/products/1.png"
+                  alt="Visión nítida con filtro antirreflejo y luz azul"
                   className="comparison-img"
                 />
               </div>
@@ -701,7 +696,7 @@ export default function App() {
                 id="comparison-handle"
                 role="slider"
                 tabIndex={0}
-                aria-label="Compare cold and hot insulation"
+                aria-label="Comparar tratamiento de lente"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(splitPct)}
@@ -763,16 +758,17 @@ export default function App() {
             </div>
 
             <div className="thermal-copy">
-              <h2 className="section-title">Icy cold or piping hot.</h2>
+              <h2 className="section-title">Nitidez sin reflejos.</h2>
               <p className="section-sub">
-                Thick double-wall steel keeps water icy for 24 hours and morning
-                coffee steaming for 12, while the outside stays completely dry.
+                Recubrimiento multicapa que filtra hasta el 95% de la luz azul
+                nociva de pantallas y bloquea el 100% de radiación UV en
+                exteriores.
               </p>
 
               <div
                 className="segmented-control"
                 role="tablist"
-                aria-label="Thermal performance"
+                aria-label="Modo óptico"
               >
                 <button
                   type="button"
@@ -781,7 +777,7 @@ export default function App() {
                   aria-selected={splitPct >= 98}
                   onClick={() => updateSplit(100, true)}
                 >
-                  24h Cold
+                  Filtro Azul
                 </button>
                 <button
                   type="button"
@@ -790,56 +786,55 @@ export default function App() {
                   aria-selected={splitPct <= 2}
                   onClick={() => updateSplit(0, true)}
                 >
-                  12h Hot
+                  Fotocromático
                 </button>
               </div>
 
               <div className="thermal-metrics">
                 <div className="metric-item">
-                  <span className="metric-value">4°C</span>
-                  <span className="metric-label">Cold retention</span>
+                  <span className="metric-value">99.2%</span>
+                  <span className="metric-label">Transmitancia óptica</span>
                 </div>
                 <div className="metric-item">
-                  <span className="metric-value">85°C</span>
-                  <span className="metric-label">Heat retention</span>
+                  <span className="metric-value">UV400</span>
+                  <span className="metric-label">Protección solar</span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 4: Asymmetric 3-Tile Editorial Bento */}
         <section id="craft" className="bento-section">
           <div className="container">
             <div className="section-header-stack">
-              <h2 className="section-title">Engineered to endure.</h2>
+              <h2 className="section-title">Ingeniería óptica.</h2>
             </div>
 
             <div className="bento-grid" ref={bentoGridRef}>
               <article className="bento-tile bento-tall reveal-tile">
                 <img
-                  src="https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-bento-lid.webp"
-                  alt="Close-up of threaded black chug cap and brushed steel neck"
+                  src="/images/products/monturas-oftalmicas-ray-ban-rb5451-2000-negras-1.webp"
+                  alt="Detalle de bisagra reforzada y puente ergonómico"
                   className="bento-img"
                 />
                 <div className="bento-footer">
-                  <h3 className="bento-title">Leakproof Chug Lid</h3>
+                  <h3 className="bento-title">Bisagra Flex</h3>
                   <p className="bento-sub">
-                    Dual-threaded seal with integrated carry loop
+                    Acero inoxidable de doble núcleo con apertura suave
                   </p>
                 </div>
               </article>
 
               <article className="bento-tile bento-top reveal-tile">
                 <img
-                  src="https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-bento-sunny.webp"
-                  alt="Matte olive-sage green powder coat resting on sunlit trail timber"
+                  src="/images/products/monturas-oftalmicas-ray-ban-rb5451-2000-negras.webp"
+                  alt="Acabado mate antideslizante bajo luz natural"
                   className="bento-img"
                 />
                 <div className="bento-footer">
-                  <h3 className="bento-title">Powder Coat</h3>
+                  <h3 className="bento-title">Acabado Mate</h3>
                   <p className="bento-sub">
-                    Tactile matte grip that never slips wet
+                    Textura suave hipoalergénica que no resbala
                   </p>
                 </div>
               </article>
@@ -853,24 +848,23 @@ export default function App() {
                 />
                 <div className="bento-footer bento-footer-specs">
                   <div>
-                    <h3 className="bento-title">950 ml</h3>
-                    <p className="bento-sub">520 g empty weight</p>
+                    <h3 className="bento-title">18 g</h3>
+                    <p className="bento-sub">Peso ultraligero sin lentes</p>
                   </div>
-                  <span className="spec-badge">18/8 Steel</span>
+                  <span className="spec-badge">AR + UV400</span>
                 </div>
               </article>
             </div>
           </div>
         </section>
 
-        {/* SECTION 5: Interactive Finish & Size Configurator + Order */}
         <section id="order" className="order-section">
           <div className="container order-grid">
             <div className="order-preview" id="order-preview">
               <div className="order-plinth" aria-hidden="true" />
               <img
-                src="https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-order-cutout.webp"
-                alt="Configured Material Flask three-quarter preview"
+                src="/images/products/monturas-oftalmicas-ray-ban-rb5451-2000.webp"
+                alt="Vista previa de montura configurada"
                 className="order-flask-img"
                 id="order-flask-img"
                 data-finish={finish}
@@ -881,15 +875,15 @@ export default function App() {
             </div>
 
             <div className="order-panel">
-              <h2 className="section-title">Material Flask</h2>
+              <h2 className="section-title">Montura Lumina One</h2>
               <p className="order-price" id="order-price">
                 ${price}
               </p>
 
               <div className="config-group">
-                <span className="config-label">Finish</span>
+                <span className="config-label">Acabado de montura</span>
                 <div className="option-row" id="order-finish-row">
-                  {(Object.keys(FINISH_META) as FinishId[]).map((key) => {
+                  {(Object.keys(FINISH_META) as FrameFinishId[]).map((key) => {
                     const meta = FINISH_META[key];
                     return (
                       <button
@@ -912,20 +906,20 @@ export default function App() {
               </div>
 
               <div className="config-group">
-                <span className="config-label">Capacity</span>
+                <span className="config-label">Tratamiento de lente</span>
                 <div className="option-row" id="order-size-row">
-                  {SIZE_OPTIONS.map((opt) => (
+                  {LENS_OPTIONS.map((opt) => (
                     <button
-                      key={opt.size}
+                      key={opt.lens}
                       type="button"
                       className={`pill-option${
-                        size === opt.size ? ' is-active' : ''
+                        lens === opt.lens ? ' is-active' : ''
                       }`}
                       onClick={() => {
-                        selectSize(opt.size, opt.price);
+                        selectLens(opt.lens, opt.price);
                       }}
                     >
-                      {opt.size}
+                      {opt.lens}
                     </button>
                   ))}
                 </div>
@@ -933,16 +927,16 @@ export default function App() {
 
               <div className="spec-list">
                 <div className="spec-row">
-                  <span className="spec-key">Insulation</span>
-                  <span className="spec-val">24h cold, 12h hot</span>
+                  <span className="spec-key">Protección</span>
+                  <span className="spec-val">100% UVA / UVB + antirreflejo</span>
                 </div>
                 <div className="spec-row">
-                  <span className="spec-key">Steel</span>
-                  <span className="spec-val">18/8 pro-grade double wall</span>
+                  <span className="spec-key">Material</span>
+                  <span className="spec-val">Acetato pulido y acero 18/8</span>
                 </div>
                 <div className="spec-row">
-                  <span className="spec-key">Warranty</span>
-                  <span className="spec-val">Lifetime replacement</span>
+                  <span className="spec-key">Garantía</span>
+                  <span className="spec-val">2 años en montura y recubrimiento</span>
                 </div>
               </div>
 
@@ -953,7 +947,7 @@ export default function App() {
                 onClick={addToBag}
               >
                 <span className="btn-label" id="add-to-bag-label">
-                  Add to Bag - ${price}
+                  Agregar a la bolsa - ${price}
                 </span>
               </button>
             </div>
@@ -963,13 +957,12 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="container footer-inner">
-          <span className="footer-brand">Material</span>
-          <span className="footer-tag">Built for altitude.</span>
-          <span className="footer-copy">© 2026 Material</span>
+          <span className="footer-brand">Lumina Óptica</span>
+          <span className="footer-tag">Precisión visual.</span>
+          <span className="footer-copy">© 2026 Lumina</span>
         </div>
       </footer>
 
-      {/* Slide-Over Order Bag Drawer */}
       <div
         className="drawer-backdrop"
         id="drawer-backdrop"
@@ -986,13 +979,13 @@ export default function App() {
       >
         <div className="drawer-header">
           <h2 id="drawer-title" className="drawer-title">
-            Bag
+            Tu bolsa
           </h2>
           <button
             type="button"
             className="icon-btn"
             id="drawer-close"
-            aria-label="Close bag"
+            aria-label="Cerrar bolsa"
             onClick={() => setDrawerOpen(false)}
           >
             <svg
@@ -1026,36 +1019,36 @@ export default function App() {
 
         <div className="drawer-body" id="drawer-body">
           <div className="drawer-empty" id="drawer-empty" hidden={bag.length > 0}>
-            <p>Your bag is empty.</p>
+            <p>Tu bolsa está vacía.</p>
             <a
               href="#order"
               className="btn btn-primary btn-sm"
               id="drawer-empty-cta"
               onClick={() => setDrawerOpen(false)}
             >
-              Select Flask
+              Elegir montura
             </a>
           </div>
 
           <div className="drawer-items" id="drawer-items" hidden={bag.length === 0}>
             {bag.map((item, idx) => (
-              <div key={`${item.finish}-${item.size}`} className="bag-item">
+              <div key={`${item.finish}-${item.lens}`} className="bag-item">
                 <img
-                  src="https://www.gstatic.com/aistudio/starter-apps/flask-applet/flask-order-cutout.webp"
-                  alt="Material Flask"
+                  src="/images/products/monturas-oftalmicas-ray-ban-rb5451-2000.webp"
+                  alt="Montura Lumina One"
                   className="bag-item-thumb"
                   data-finish={item.finish}
                 />
                 <div className="bag-item-info">
-                  <div className="bag-item-name">Material Flask</div>
+                  <div className="bag-item-name">Montura Lumina One</div>
                   <div className="bag-item-meta">
-                    {FINISH_META[item.finish].name} - {item.size} (${item.price})
+                    {FINISH_META[item.finish].name} · {item.lens} (${item.price})
                   </div>
                   <div className="bag-qty-row">
                     <button
                       type="button"
                       className="qty-btn"
-                      aria-label="Decrease quantity"
+                      aria-label="Reducir cantidad"
                       onClick={() => updateBagQty(idx, -1)}
                     >
                       -
@@ -1064,7 +1057,7 @@ export default function App() {
                     <button
                       type="button"
                       className="qty-btn"
-                      aria-label="Increase quantity"
+                      aria-label="Aumentar cantidad"
                       onClick={() => updateBagQty(idx, 1)}
                     >
                       +
@@ -1090,7 +1083,7 @@ export default function App() {
             disabled={checkedOut}
             onClick={handleCheckout}
           >
-            {checkedOut ? 'Order Confirmed' : 'Checkout'}
+            {checkedOut ? 'Pedido confirmado' : 'Finalizar compra'}
           </button>
         </div>
       </aside>
